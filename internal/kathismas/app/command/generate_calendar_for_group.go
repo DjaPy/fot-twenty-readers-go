@@ -1,7 +1,6 @@
 package command
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"log/slog"
@@ -19,7 +18,7 @@ type GenerateCalendarForGroup struct {
 }
 
 type CalendarGenerator interface {
-	GenerateForGroup(year, startOffset int) (*bytes.Buffer, domain.CalendarMap, error)
+	GenerateForGroup(year, startOffset int) ([]byte, domain.CalendarMap, error)
 }
 
 type GenerateCalendarForGroupHandler struct {
@@ -41,7 +40,7 @@ func NewGenerateCalendarForGroupHandler(
 	}
 }
 
-func (h GenerateCalendarForGroupHandler) Handle(ctx context.Context, cmd GenerateCalendarForGroup) (*bytes.Buffer, error) {
+func (h GenerateCalendarForGroupHandler) Handle(ctx context.Context, cmd GenerateCalendarForGroup) ([]byte, error) {
 	group, err := h.groupRepo.GetByID(ctx, cmd.GroupID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get reader group: %w", err)
@@ -53,7 +52,7 @@ func (h GenerateCalendarForGroupHandler) Handle(ctx context.Context, cmd Generat
 	}
 	startOffset := h.calculateStartOffset(group, year, cmd.StartOffset)
 
-	buffer, calendarData, err := h.generator.GenerateForGroup(year, startOffset)
+	xlsx, calendarData, err := h.generator.GenerateForGroup(year, startOffset)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate calendar: %w", err)
 	}
@@ -68,7 +67,7 @@ func (h GenerateCalendarForGroupHandler) Handle(ctx context.Context, cmd Generat
 		return nil, fmt.Errorf("failed to update reader group: %w", err)
 	}
 
-	return buffer, nil
+	return xlsx, nil
 }
 
 func (h GenerateCalendarForGroupHandler) calculateStartOffset(group *domain.ReaderGroup, year, cmdStartOffset int) int {

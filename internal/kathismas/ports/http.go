@@ -1,7 +1,6 @@
 package ports
 
 import (
-	"bytes"
 	"context"
 	"fmt"
 	"html/template"
@@ -322,7 +321,7 @@ func (s *Server) handleCalendarGeneration(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	var buffer *bytes.Buffer
+	var xlsx []byte
 	action := "generation"
 	if isRegenerate {
 		action = "regeneration"
@@ -332,7 +331,7 @@ func (s *Server) handleCalendarGeneration(w http.ResponseWriter, r *http.Request
 		}
 		slog.Info("starting calendar "+action, "group_id", groupID, "year", year)
 		startTime := time.Now()
-		buffer, err = s.App.Commands.RegenerateCalendarForGroup.Handle(r.Context(), cmd)
+		xlsx, err = s.App.Commands.RegenerateCalendarForGroup.Handle(r.Context(), cmd)
 		duration := time.Since(startTime)
 		slog.Info("calendar "+action+" completed", "duration", duration)
 	} else {
@@ -342,7 +341,7 @@ func (s *Server) handleCalendarGeneration(w http.ResponseWriter, r *http.Request
 		}
 		slog.Info(fmt.Sprintf("starting calendar %s", action), "group_id", groupID, "year", year)
 		startTime := time.Now()
-		buffer, err = s.App.Commands.GenerateCalendarForGroup.Handle(r.Context(), cmd)
+		xlsx, err = s.App.Commands.GenerateCalendarForGroup.Handle(r.Context(), cmd)
 		duration := time.Since(startTime)
 		slog.Info("calendar "+action+" completed", "duration", duration)
 	}
@@ -360,7 +359,7 @@ func (s *Server) handleCalendarGeneration(w http.ResponseWriter, r *http.Request
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", filename)) //nolint:gocritic
 	w.WriteHeader(http.StatusOK)
-	if _, err := w.Write(buffer.Bytes()); err != nil {
+	if _, err := w.Write(xlsx); err != nil {
 		slog.Error("failed to write response", "error", err)
 	}
 }
@@ -509,7 +508,7 @@ func (s *Server) createCalendar(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 	w.Header().Set("Content-Disposition", "attachment; filename=\"file.xlsx\"")
 	w.WriteHeader(http.StatusOK)
-	if _, err := w.Write(file.Bytes()); err != nil {
+	if _, err := w.Write(file); err != nil {
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, rest.JSON{"error": err.Error()})
 	}

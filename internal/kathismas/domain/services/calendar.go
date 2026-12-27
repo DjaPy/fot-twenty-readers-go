@@ -3,7 +3,7 @@ package services
 import (
 	"time"
 
-	orderedmap "github.com/wk8/go-ordered-map/v2"
+	"github.com/DjaPy/fot-twenty-readers-go/internal/kathismas/domain"
 )
 
 func getTotalKathismas() [20]int {
@@ -64,7 +64,7 @@ func GetNumberDaysInYear(year int) int {
 	return int(endYear.Sub(startYear).Hours() / 24)
 }
 
-func CreateCalendar(startDate time.Time, startKathisma, year int) *orderedmap.OrderedMap[int, map[int]int] {
+func CreateCalendar(startDate time.Time, startKathisma, year int) domain.CalendarMap {
 	if year == 0 {
 		year = startDate.Year()
 	}
@@ -72,19 +72,19 @@ func CreateCalendar(startDate time.Time, startKathisma, year int) *orderedmap.Or
 	startNoReading, endNoReading := GetBoundaryDays(easterDay)
 	numberDaysInYear := GetNumberDaysInYear(year)
 	totalKathismas := getTotalKathismas()
-	readersMap := orderedmap.New[int, map[int]int]()
+	readersMap := make(domain.CalendarMap, len(totalKathismas))
 	for _, numberKathisma := range totalKathismas {
 		allKathismas := GetListDate(startNoReading, endNoReading, numberKathisma, numberDaysInYear, totalKathismas)
 		if startKathisma > 19 {
 			startKathisma = 0
 		}
-		readersMap.Set(numberKathisma, allKathismas)
+		readersMap[numberKathisma] = allKathismas
 		startKathisma += 1
 	}
 	return readersMap
 }
 
-func CreateCalendarForGroup(startOffset, year int) *orderedmap.OrderedMap[int, map[int]int] {
+func CreateCalendarForGroup(startOffset, year int) domain.CalendarMap {
 	if year == 0 {
 		year = time.Now().Year()
 	}
@@ -92,12 +92,12 @@ func CreateCalendarForGroup(startOffset, year int) *orderedmap.OrderedMap[int, m
 	startNoReading, endNoReading := GetBoundaryDays(easterDay)
 	numberDaysInYear := GetNumberDaysInYear(year)
 	totalKathismas := getTotalKathismas()
-	readersMap := orderedmap.New[int, map[int]int]()
+	readersMap := make(domain.CalendarMap, len(totalKathismas))
 
 	currentKathisma := startOffset
 	for _, readerNumber := range totalKathismas {
 		allKathismas := GetListDate(startNoReading, endNoReading, currentKathisma, numberDaysInYear, totalKathismas)
-		readersMap.Set(readerNumber, allKathismas)
+		readersMap[readerNumber] = allKathismas
 		currentKathisma++
 		if currentKathisma > 20 {
 			currentKathisma = 1
