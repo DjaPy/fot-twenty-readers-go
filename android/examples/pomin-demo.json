@@ -1,0 +1,31 @@
+{
+  "title": "ДЕМО · Не для чтения",
+  "sections": [
+    {
+      "slava": 1,
+      "blocks": [
+        {"id": "example-1", "kind": "text", "text": "1. Здесь будет текст из оригинала после первой славы."},
+        {"id": "example-names-1", "kind": "names", "text": "Пример отдельного имени"}
+      ]
+    },
+    {
+      "slava": 2,
+      "blocks": [
+        {"id": "example-2", "kind": "text", "text": "2. Здесь будет текст из оригинала после второй славы."},
+        {"id": "example-roster", "kind": "slots", "list": "roster"},
+        {"id": "example-health", "kind": "slots", "list": "health"},
+        {"id": "example-21", "kind": "text", "text": "2.1 Здесь будет продолжение второй славы."}
+      ]
+    },
+    {
+      "slava": 3,
+      "blocks": [
+        {"id": "example-3", "kind": "text", "text": "3. Здесь будет текст из оригинала после третьей славы."},
+        {"id": "example-repose", "kind": "slots", "list": "repose"}
+      ]
+    }
+  ],
+  "readerNames": {
+    "5": {"displayName": "Демонстрационный чтец", "health": "Пример имён о здравии", "repose": "Пример имён об упокоении"}
+  }
+}
